@@ -62,7 +62,18 @@ def init(args):
             kwargs["subAIs"] = args.blueSubAIs
         ai = constructor("blue", kwargs)
         blue_ai = ai
-        if args.blueAI in {"gym", "gymx2", "gym12", "gym13", "gym14", "gym16", "gym18", "multigym"}:
+        if args.blueAI in {"gym", "gymx2", "gym12", "gym13", "gym14", "gym16", "gym18", 
+                           "gym18_fixed", "gym18_fixed_signed", "gym18_fixed_signed_shuffled", 
+                           "gym18_fixed_signed_potential", 
+                           "gym18_fixed_signed_potential_shuffled",
+                           "gym18_fixed_signed_potential_eta010",
+                           "gym18_fixed_signed_potential_eta010_shuffled",
+                            "gym18_fixed_signed_potential_g1",
+                            "gym18_fixed_signed_potential_g1_shuffled",
+                            "gym18_fixed_signed_potential_g1_eta005",
+                            "gym18_fixed_signed_potential_g1_eta010",
+                            "gym18_fixed_signed_potential_g1_eta010_shuffled",
+                           "multigym"}:
             gym_ai = ai
         client_functions.append(ai.process)
         
