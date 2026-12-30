@@ -42,7 +42,8 @@ class HexBlock(nn.Module):
         return x
 
 class MyCNN(BaseFeaturesExtractor):
-    def __init__(self, observation_space: gym.spaces.Box, features_dim: int = 512, n_residual_layers = 7, use_residual = False):
+    def __init__(self, observation_space: gym.spaces.Box, features_dim: int = 512, n_residual_layers = 7, use_residual = False,
+                 use_layernorm=False):
         super(MyCNN, self).__init__(observation_space, features_dim)
         # We assume CxHxW images (channels first)
         n_input_channels = observation_space.shape[0]
@@ -62,8 +63,10 @@ class MyCNN(BaseFeaturesExtractor):
         # Compute shape by doing one forward pass
         with th.no_grad():
             n_flatten = self.cnn(th.as_tensor(observation_space.sample()[None]).float()).shape[1]
-
-        self.linear = nn.Sequential(nn.Linear(n_flatten, features_dim), nn.ReLU())
+        if use_layernorm:
+            self.linear = nn.Sequential(nn.Linear(n_flatten, features_dim), nn.LayerNorm(features_dim), nn.ReLU())
+        else:
+            self.linear = nn.Sequential(nn.Linear(n_flatten, features_dim), nn.ReLU())
 
     def forward(self, observations: th.Tensor) -> th.Tensor:
         if self.print_toggle:
