@@ -102,10 +102,44 @@ eval_callback = EvalCallback(eval_env, best_model_save_path="./cnn_sbl3_logs/",
 
 model.set_env(env)
 # n_eval_episodes should be as large as you can stand for scenarioCycle of 0, and at least the cycle length otherwise
-model.learn(total_timesteps=1000, callback=eval_callback) 
+model.learn(total_timesteps=100000, callback=eval_callback) 
 
-model.save("model_save")
+model.save("./cnn_sbl3_model_save/model_save")
+
+reward_stats = {"steps": 0, "zeros": 0, "run": 0, "longest": 0}
+
+def reward_diagnostics(local_vars, _global_vars):
+    reward = float(local_vars["reward"])
+    is_zero = abs(reward) <= 1e-12
+
+    reward_stats["steps"] += 1
+    reward_stats["zeros"] += int(is_zero)
+    reward_stats["run"] = reward_stats["run"] + 1 if is_zero else 0
+    reward_stats["longest"] = max(
+        reward_stats["longest"], reward_stats["run"]
+    )
+
+    if local_vars["done"]:
+        raw_score = float(local_vars["info"]["score"])
+        print(
+            f"Zero-reward decisions: "
+            f"{reward_stats['zeros'] / reward_stats['steps']:.1%} | "
+            f"Longest zero-reward sequence: "
+            f"{reward_stats['longest']} decisions | "
+            f"Final raw score: {raw_score:.2f}"
+        )
+        reward_stats.update(steps=0, zeros=0, run=0, longest=0)
 
 # "deterministic" means using the maximum probability action always, as opposed to sampling from the distribution
-print(f'eval results: {evaluate_policy(model, model.get_env(), n_eval_episodes=10, deterministic=False)}')
+# print(f'eval results: {evaluate_policy(model, model.get_env(), n_eval_episodes=10, deterministic=False)}')
+
+eval_results = evaluate_policy(
+    model,
+    model.get_env(),
+    n_eval_episodes=10,
+    deterministic=False,
+    callback=reward_diagnostics,
+)
+print(f"eval results: {eval_results}")
+
 
